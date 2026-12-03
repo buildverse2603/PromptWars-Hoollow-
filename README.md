@@ -194,14 +194,15 @@ never a client-supplied value.
 
 ## Testing
 
-Two layers, both dependency-free — `node:test` and plain `fetch`, no test framework to install.
+The tests use Node's built-in `node:test` and plain `fetch`; ESLint checks JavaScript, JSX, and React hook usage.
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | 80 unit tests over the pure logic: every safety rule, the escalation-only invariant, quote grounding and quarantine, the offline extractor, the action planner's autonomy levels, the handoff packet, the zod contract, Workers PBKDF2/JWT and the utilities |
+| `npm run lint` | ESLint checks first-party JavaScript/JSX, unused symbols, browser/Node globals, and React hook rules |
+| `npm test` | Unit tests for safety decisions, escalation-only behavior, quote grounding, offline extraction, action planning, handoff packets, request schemas, Worker auth, and utilities |
 | `npm run test:api` | end-to-end smoke test against a throwaway server and database |
 | `npm run test:coverage` | the unit suite with Node's built-in coverage report |
-| `npm run verify` | unit tests + API suite + production client build |
+| `npm run verify` | lint + unit tests + API suite + client and Worker builds |
 | `SMOKE_BASE=http://127.0.0.1:8791 npm run test:api` | the same API suite against the local Worker |
 
 ```
@@ -212,14 +213,14 @@ tests/unit/
   actions.test.js          emergency numbers, L2/L3 autonomy, stop-note naming
   packet.test.js           handoff sections, unverified labels, raw-note privacy
   schema.test.js           the strict extraction contract
-  worker-auth.test.js      PBKDF2 hashing, HS256 round trip, tampering, expiry
+  worker-auth.test.js      PBKDF2 hashing, HS256 validation, rate-limit cleanup, session config
   util.test.js             confidence clamping, truncation, errors
 ```
 
 The API suite starts its own server and never touches your data. It verifies auth, CSRF, cross-origin rejection,
 IDOR on read/packet/action/delete, admin gating, escalation, injection neutralisation, grounding, packet
-generation, share revocation, stop-note approval and logout. CI runs the unit suite, the API suite and both
-builds on every push (`.github/workflows/ci.yml`).
+generation, share revocation, stop-note approval and logout. CI runs lint, the unit suite, the API suite, both
+builds, and the same API smoke suite against the Worker runtime on every push (`.github/workflows/ci.yml`).
 
 ## Accessibility
 

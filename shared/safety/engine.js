@@ -61,8 +61,6 @@ const ANTICOAGULANTS = ['warfarin', 'apixaban', 'rivaroxaban'];
 const SSRIS = ['sertraline', 'fluoxetine', 'citalopram'];
 const OPIOIDS = ['tramadol', 'codeine', 'morphine', 'oxycodone', 'methadone'];
 const BENZOS = ['diazepam', 'lorazepam'];
-const ACEI = ['ramipril'];
-
 const SYMPTOM_PATTERNS = [
   ['chest tightness', /\b(chest (pain|tightness|pressure|heaviness)|tight chest|angina)\b/i],
   ['breathlessness', /\b(short(ness)? of breath|breathless|can'?t breathe|cannot breathe|gasping|wheez\w*|dyspn\w*)\b/i],
@@ -168,7 +166,7 @@ function draftText(draft) {
       push(item.evidence);
     }
   }
-  return parts.join(' \n ');
+  return parts.join('\n');
 }
 
 /**

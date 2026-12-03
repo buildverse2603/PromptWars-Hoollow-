@@ -61,16 +61,20 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
 
 export const formatDate = (iso, opts = { dateStyle: 'medium' }) => {
   if (!iso) return '—';
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return String(iso);
   try {
-    return new Date(iso).toLocaleString(undefined, opts);
+    return date.toLocaleString(undefined, opts);
   } catch {
-    return iso;
+    return String(iso);
   }
 };
 
 export const relativeTime = (iso) => {
   if (!iso) return '';
-  const diff = Date.now() - new Date(iso).getTime();
+  const timestamp = new Date(iso).getTime();
+  if (!Number.isFinite(timestamp)) return String(iso);
+  const diff = Date.now() - timestamp;
   const mins = Math.round(diff / 60000);
   if (mins < 1) return 'just now';
   if (mins < 60) return `${mins} min ago`;

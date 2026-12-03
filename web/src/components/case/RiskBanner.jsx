@@ -1,4 +1,3 @@
-import React from 'react';
 import { Icon } from '../Icons.jsx';
 
 /** The risk banner: a human must act now, or a graded follow-up recommendation. */

@@ -16,13 +16,14 @@ export function useResource(path, { deps = [] } = {}) {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [nonce, setNonce] = useState(0);
-  const depKey = deps.join('|');
+  const depKey = JSON.stringify(deps);
 
   useEffect(() => {
     let alive = true;
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
-    api(path).then(
+    api(path, { signal: controller.signal }).then(
       (result) => {
         if (!alive) return;
         setData(result);
@@ -36,6 +37,7 @@ export function useResource(path, { deps = [] } = {}) {
     );
     return () => {
       alive = false;
+      controller.abort();
     };
   }, [path, depKey, nonce]);
 

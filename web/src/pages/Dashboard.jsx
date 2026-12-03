@@ -1,16 +1,15 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { relativeTime, RISK_LABEL } from '../lib/api.js';
 import { useResource } from '../lib/useResource.js';
 import { useAuth } from '../lib/auth.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { BarSeries } from '../components/charts.jsx';
-import { ChannelTag, EmptyState, RiskBadge, Skeleton, Stat, useToast } from '../components/ui.jsx';
+import { ChannelTag, EmptyState, RiskBadge, Skeleton, Stat } from '../components/ui.jsx';
 import { SAMPLES } from '../lib/samples.js';
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { push } = useToast();
   const {
     data: caseData,
     error: casesError,

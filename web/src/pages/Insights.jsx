@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { useResource } from '../lib/useResource.js';
 import { Icon } from '../components/Icons.jsx';

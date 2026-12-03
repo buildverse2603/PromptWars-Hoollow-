@@ -130,6 +130,7 @@ export function clearAuthCookies(c) {
 }
 
 export async function createSession(env, c, user) {
+  const secret = jwtSecret(env);
   const jti = uidLike();
   const expiresAt = new Date(Date.now() + TTL_MINUTES * 60_000).toISOString();
   await env.DB.prepare(
@@ -154,7 +155,7 @@ export async function createSession(env, c, user) {
       aud: 'relay-app',
       exp: Math.floor(Date.now() / 1000) + TTL_MINUTES * 60,
     },
-    jwtSecret(env),
+    secret,
   );
 
   const csrf = issueCsrf();
@@ -273,6 +274,12 @@ export async function verifyCredentials(env, email, password) {
 export function rateLimit(env, key, max, windowMs) {
   const store = (globalThis.__relayRateBuckets ??= new Map());
   const now = Date.now();
+  if ((globalThis.__relayRateBucketsCleanupAt ?? 0) <= now) {
+    for (const [bucketKey, bucket] of store) {
+      if (bucket.resetAt <= now) store.delete(bucketKey);
+    }
+    globalThis.__relayRateBucketsCleanupAt = now + 5 * 60_000;
+  }
   const bucket = store.get(key);
   if (!bucket || bucket.resetAt <= now) {
     store.set(key, { count: 1, resetAt: now + windowMs });
@@ -283,6 +290,16 @@ export function rateLimit(env, key, max, windowMs) {
     return Math.ceil((bucket.resetAt - now) / 1000);
   }
   return null;
+}
+
+export function rateLimitSnapshot() {
+  const store = globalThis.__relayRateBuckets ?? new Map();
+  const now = Date.now();
+  let activeBuckets = 0;
+  for (const bucket of store.values()) {
+    if (bucket.resetAt > now) activeBuckets += 1;
+  }
+  return { activeBuckets, trackedScopes: store.size };
 }
 
 export async function revokeSession(env, jti) {

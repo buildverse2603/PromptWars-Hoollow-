@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Relay \u2014 turns messy real-world input into verified, safety-checked care actions.",
+  "description": "Relay — turns messy real-world input into verified, safety-checked care actions.",
   "engines": {
     "node": ">=22.5"
   },
@@ -13,13 +13,14 @@
     "build": "vite build --config web/vite.config.js",
     "build:worker": "node scripts/build-worker.mjs",
     "dev:worker": "npm run build && npm run build:worker && wrangler dev --config wrangler.local.jsonc --port 8791 --ip 127.0.0.1",
+    "lint": "eslint . --max-warnings 0",
     "start": "node server/index.js",
     "reset-db": "node server/seed.js --reset",
     "check": "node --check server/index.js && node scripts/smoke.mjs",
     "test": "node --test tests/unit/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage tests/unit/*.test.js",
     "test:api": "node scripts/smoke.mjs",
-    "verify": "npm test && npm run test:api && npm run build"
+    "verify": "npm run lint && npm test && npm run test:api && npm run build && npm run build:worker"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -30,8 +31,13 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^4.3.4",
     "esbuild": "^0.25.12",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.1",

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { formatDate, relativeTime } from '../lib/api.js';
 import { useResource } from '../lib/useResource.js';

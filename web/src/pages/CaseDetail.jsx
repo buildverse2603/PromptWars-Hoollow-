@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, formatDate, relativeTime } from '../lib/api.js';
 import { Icon } from '../components/Icons.jsx';

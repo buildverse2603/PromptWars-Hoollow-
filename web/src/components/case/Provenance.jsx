@@ -1,4 +1,3 @@
-import React from 'react';
 import { Icon } from '../Icons.jsx';
 import { ConfidenceMeter } from '../ui.jsx';
 

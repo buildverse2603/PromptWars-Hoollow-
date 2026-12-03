@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify:
-    name: Unit tests, API smoke test and build
+    name: Lint, tests and builds
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Unit tests
         run: npm test
       - name: End-to-end API smoke test

@@ -12,6 +12,9 @@ import {
   constantTimeEqual,
   issueCsrf,
   publicUser,
+  createSession,
+  rateLimit,
+  rateLimitSnapshot,
 } from '../../worker/auth.js';
 
 const SECRET = 'test-secret-longer-than-24-characters';
@@ -116,4 +119,29 @@ test('publicUser exposes profile fields but never the password hash', () => {
   assert.equal('password_hash' in user, false);
   assert.equal('failed_logins' in user, false);
   assert.equal(publicUser(null), null);
+});
+
+test('requires a JWT secret before attempting to persist a session', async () => {
+  await assert.rejects(() => createSession({}, null, { id: 'user-1' }), {
+    code: 'NOT_CONFIGURED',
+  });
+});
+
+test('rate-limit cleanup removes expired buckets and reports accurate counts', () => {
+  const previousBuckets = globalThis.__relayRateBuckets;
+  const previousCleanupAt = globalThis.__relayRateBucketsCleanupAt;
+  const buckets = new Map([['expired', { count: 1, resetAt: Date.now() - 1 }]]);
+  globalThis.__relayRateBuckets = buckets;
+  globalThis.__relayRateBucketsCleanupAt = 0;
+
+  try {
+    assert.equal(rateLimit({}, 'active', 2, 60_000), null);
+    assert.equal(buckets.has('expired'), false);
+    assert.deepEqual(rateLimitSnapshot(), { activeBuckets: 1, trackedScopes: 1 });
+  } finally {
+    if (previousBuckets === undefined) delete globalThis.__relayRateBuckets;
+    else globalThis.__relayRateBuckets = previousBuckets;
+    if (previousCleanupAt === undefined) delete globalThis.__relayRateBucketsCleanupAt;
+    else globalThis.__relayRateBucketsCleanupAt = previousCleanupAt;
+  }
 });

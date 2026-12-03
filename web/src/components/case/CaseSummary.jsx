@@ -1,4 +1,3 @@
-import React from 'react';
 import { Icon } from '../Icons.jsx';
 
 /** The plain-language summary, the risk rationale and the patient facts behind it. */

@@ -1,4 +1,3 @@
-import React from 'react';
 import { RISK_LABEL } from '../lib/api.js';
 
 export function BarSeries({ data, height = 132, xKey = 'day', yKey = 'count', accent = 'emergencies' }) {

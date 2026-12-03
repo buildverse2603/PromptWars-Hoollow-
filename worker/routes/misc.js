@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { HttpError, rateLimit, requireUser, requireRole } from '../auth.js';
+import { HttpError, rateLimit, rateLimitSnapshot, requireUser, requireRole } from '../auth.js';
 import { all, one } from '../db.js';
 import { getCaseForUser } from '../analysis.js';
 import { buildShareView, isShareActive, isValidShareToken } from '../../shared/shareView.js';
@@ -148,7 +148,7 @@ adminRoutes.get('/', async (c) => {
     injections,
     security: {
       events: security.map((e) => ({ ...e, meta: e.meta ? JSON.parse(e.meta) : null })),
-      rateLimits: { activeBuckets: globalThis.__relayRateBuckets?.size ?? 0, trackedScopes: globalThis.__relayRateBuckets?.size ?? 0 },
+      rateLimits: rateLimitSnapshot(),
     },
     engine: { mode: aiMode(c.env) },
     uptimeSeconds: Math.round(performance.now() / 1000),

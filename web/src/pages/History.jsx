@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { relativeTime, RISK_LABEL } from '../lib/api.js';
 import { useResource } from '../lib/useResource.js';

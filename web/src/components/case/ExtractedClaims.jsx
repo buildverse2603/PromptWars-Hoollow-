@@ -1,4 +1,3 @@
-import React from 'react';
 import { VerifiedDot } from '../ui.jsx';
 
 const GROUP_LABEL = {
