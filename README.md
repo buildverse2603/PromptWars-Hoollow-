@@ -16,7 +16,7 @@ is dangerous. Neither is allowed to invent a clinical fact.
 
 ## The demo in 2 minutes
 
-1. Open the hosted preview — <https://relay-verified-care-intake-w4q174-preview.freebuff.site> — and choose **Open the live demo** (or sign in with `demo@relay.health` / `RelayDemo!2026`). Locally it is http://127.0.0.1:5173.
+1. Open the hosted preview — <https://relay-verified-care-intake-w4q174.freebuff.site> — and choose **Open the live demo** (or sign in with `demo@relay.health` / `RelayDemo!2026`). Locally it is http://127.0.0.1:5173.
 2. On the overview, open **Discharge papers — Mum (78)**.
 3. Point out the two things judges remember:
    - **“Why this risk level”** — the AI read *routine*, the deterministic engine overrode it to **emergency** because
@@ -68,7 +68,7 @@ product is understandable without any external integration.
 
 ## Hosted deployment
 
-Live preview: <https://relay-verified-care-intake-w4q174-preview.freebuff.site>
+Live preview: <https://relay-verified-care-intake-w4q174.freebuff.site>
 
 The hosted build is the same product ported to **Cloudflare Workers + D1** (no Node server). `worker/` reuses the
 pure modules from `shared/safety`, `shared/ai`, `shared/actions` and `shared/packet`, and replaces Express, bcrypt
