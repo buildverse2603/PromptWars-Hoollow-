@@ -201,7 +201,7 @@ export default function CaseDetail() {
 
           <section className="panel">
             <div className="panel-head">
-              <h3>Extracted claims</h3>
+              <h2>Extracted claims</h2>
               <span className="tiny dim">Verified against the source</span>
             </div>
             <ExtractedClaims extractions={item.extractions} selected={selected} onSelect={setSelected} />

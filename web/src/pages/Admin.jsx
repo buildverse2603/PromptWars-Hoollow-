@@ -62,7 +62,7 @@ export default function Admin() {
       <div className="case-grid">
         <div className="stack">
           <section className="panel">
-            <div className="panel-head"><h3>Accounts</h3><span className="tiny dim">No clinical content shown</span></div>
+            <div className="panel-head"><h2>Accounts</h2><span className="tiny dim">No clinical content shown</span></div>
             <div style={{ overflowX: 'auto' }}>
               <table className="data">
                 <thead>
@@ -87,7 +87,7 @@ export default function Admin() {
           </section>
 
           <section className="panel">
-            <div className="panel-head"><h3>Audit trail</h3><span className="tiny dim">Newest first · append-only</span></div>
+            <div className="panel-head"><h2>Audit trail</h2><span className="tiny dim">Newest first · append-only</span></div>
             <div className="log-list">
               {audit.map((row) => (
                 <div className="log-row" key={row.id}>

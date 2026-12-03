@@ -9,7 +9,7 @@ export default function RiskBanner({ item, emergencyAction, onComplete, onCreate
           <Icon name="alert" size={18} />
         </span>
         <div style={{ flex: 1 }}>
-          <h3>This case needs a human now.</h3>
+          <h2>This case needs a human now.</h2>
           <p>
             {item.decisionReason}
             {item.escalated ? ' The AI’s own read was less urgent — the deterministic engine overrode it.' : ''}
@@ -51,7 +51,7 @@ export default function RiskBanner({ item, emergencyAction, onComplete, onCreate
         <Icon name="shield" size={18} />
       </span>
       <div>
-        <h3>{heading}</h3>
+        <h2>{heading}</h2>
         <p>{item.decisionReason}</p>
       </div>
     </div>

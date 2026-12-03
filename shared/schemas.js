@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_IMAGE_BASE64_CHARS } from './limits.js';
 
 /**
  * Request contracts shared by the Express and Hono routers. Both runtimes accept
@@ -55,7 +56,7 @@ export const analyzeSchema = z.object({
   image: z
     .object({
       mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
-      data: z.string().max(4_500_000),
+      data: z.string().max(MAX_IMAGE_BASE64_CHARS),
     })
     .optional(),
 });

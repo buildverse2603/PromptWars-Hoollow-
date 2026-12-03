@@ -27,7 +27,7 @@ export default function SafetyFindings({ findings }) {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h3>Safety findings</h3>
+        <h2>Safety findings</h2>
         <span className="chip" style={{ height: 22, fontSize: 11 }}>
           {findings.length} rule{findings.length === 1 ? '' : 's'}
         </span>

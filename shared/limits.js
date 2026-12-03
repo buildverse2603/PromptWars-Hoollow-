@@ -1,0 +1,2 @@
+export const MAX_IMAGE_BASE64_CHARS = 4_500_000;
+export const MAX_IMAGE_FILE_BYTES = (MAX_IMAGE_BASE64_CHARS * 3) / 4;

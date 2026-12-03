@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { Field, Spinner, useToast } from '../components/ui.jsx';
 import { SAMPLES, getSample } from '../lib/samples.js';
+import { MAX_IMAGE_FILE_BYTES } from '../../../shared/limits.js';
 
 const STAGES = [
   ['Sanitising the note', 'Embedded instructions removed, text length checked.'],
@@ -13,6 +14,7 @@ const STAGES = [
   ['Running safety rules', 'Interactions, allergies, red flags, social deadlines.'],
   ['Preparing actions', 'Approval steps, handoff packet, audit entry.'],
 ];
+const MAX_IMAGE_FILE_MB = (MAX_IMAGE_FILE_BYTES / 1_000_000).toFixed(3);
 
 export default function NewCase() {
   const navigate = useNavigate();
@@ -104,23 +106,33 @@ export default function NewCase() {
     }
   };
 
-  const onFile = async (file) => {
+  const onFile = (file) => {
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       setError('Use a JPEG, PNG or WebP image.');
       return;
     }
-    if (file.size > 3.6 * 1024 * 1024) {
-      setError('That image is over 3.5 MB. Take a tighter photo or crop it.');
+    if (file.size > MAX_IMAGE_FILE_BYTES) {
+      setError(`That image is over ${MAX_IMAGE_FILE_MB} MB. Take a tighter photo or crop it.`);
       return;
     }
     setError('');
     const reader = new FileReader();
     reader.onload = () => {
-      const dataUrl = String(reader.result);
-      setImage({ mimeType: file.type, data: dataUrl.split(',')[1], preview: dataUrl, name: file.name });
+      if (typeof reader.result !== 'string') {
+        setError('Could not read that image. Choose the file again or try another image.');
+        return;
+      }
+      const [header, data] = reader.result.split(',', 2);
+      if (!header || !data) {
+        setError('Could not read that image. Choose the file again or try another image.');
+        return;
+      }
+      setImage({ mimeType: file.type, data, preview: reader.result, name: file.name });
       setChannel('photo');
     };
+    reader.onerror = () => setError('Could not read that image. Choose the file again or try another image.');
+    reader.onabort = () => setError('Image reading was cancelled. Choose the file again to attach it.');
     reader.readAsDataURL(file);
   };
 
@@ -202,12 +214,16 @@ export default function NewCase() {
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    style={{ display: 'none' }}
-                    onChange={(e) => onFile(e.target.files?.[0])}
+                    className="sr-only"
+                    aria-label="Choose a document photo"
+                    onChange={(e) => {
+                      onFile(e.currentTarget.files?.[0]);
+                      e.currentTarget.value = '';
+                    }}
                   />
                   <Icon name="camera" size={22} />
                   <p>{image ? image.name : 'Choose a photo of the letter, repeat prescription or red book'}</p>
-                  <span className="tiny dim">JPEG, PNG or WebP · up to 3.5 MB. Images are sent to the model, never written to disk.</span>
+                  <span className="tiny dim">JPEG, PNG or WebP · up to {MAX_IMAGE_FILE_MB} MB. Images are sent to the model, never written to disk.</span>
                 </label>
                 {image ? (
                   <div>
@@ -342,7 +358,7 @@ export default function NewCase() {
                 <div className="pipeline-step" key={label}>
                   <span className="num">{i + 1}</span>
                   <div>
-                    <h4>{label}</h4>
+                    <h3>{label}</h3>
                     <p>{body}</p>
                   </div>
                 </div>

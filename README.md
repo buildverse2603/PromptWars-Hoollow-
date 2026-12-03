@@ -194,13 +194,14 @@ never a client-supplied value.
 
 ## Testing
 
-The tests use Node's built-in `node:test` and plain `fetch`; ESLint checks JavaScript, JSX, and React hook usage.
+The tests use Node's built-in `node:test` and plain `fetch`; ESLint checks JavaScript, JSX, React hooks, and JSX accessibility rules.
 
 | Command | What it checks |
 | --- | --- |
-| `npm run lint` | ESLint checks first-party JavaScript/JSX, unused symbols, browser/Node globals, and React hook rules |
+| `npm run lint` | ESLint checks first-party JavaScript/JSX, unused symbols, browser/Node globals, React hook rules, and JSX accessibility rules |
 | `npm test` | Unit tests for safety decisions, escalation-only behavior, quote grounding, offline extraction, action planning, handoff packets, request schemas, Worker auth, and utilities |
 | `npm run test:api` | end-to-end smoke test against a throwaway server and database |
+| `npm run test:dev` | starts the API and Vite together, verifies both endpoints, and checks clean shutdown; also runs on Windows CI |
 | `npm run test:coverage` | the unit suite with Node's built-in coverage report |
 | `npm run verify` | lint + unit tests + API suite + client and Worker builds |
 | `SMOKE_BASE=http://127.0.0.1:8791 npm run test:api` | the same API suite against the local Worker |

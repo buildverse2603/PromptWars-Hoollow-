@@ -73,7 +73,7 @@ export default function Dashboard() {
               <RiskBadge level={spotlight.riskLevel} escalated={spotlight.escalated} size="sm" />
               <span className="tiny" style={{ opacity: 0.75 }}>Highest priority · {relativeTime(spotlight.createdAt)}</span>
             </div>
-            <h3>{spotlight.escalated ? 'Safety engine raised the urgency on this case' : 'Worth reviewing first'}</h3>
+            <h2>{spotlight.escalated ? 'Safety engine raised the urgency on this case' : 'Worth reviewing first'}</h2>
             <p>
               <strong>{spotlight.title}</strong> — {spotlight.summary}
             </p>
@@ -119,7 +119,7 @@ export default function Dashboard() {
         <div className="stack">
           <section className="panel">
             <div className="panel-head">
-              <h3>Recent intakes</h3>
+              <h2>Recent intakes</h2>
               <Link to="/app/cases" className="btn-link tiny">
                 All cases <Icon name="arrowRight" size={13} />
               </Link>
@@ -208,21 +208,21 @@ export default function Dashboard() {
               <div className="pipeline-step" style={{ padding: '9px 0' }}>
                 <span className="num">1</span>
                 <div>
-                  <h4>Gemini reads</h4>
+                  <h3>Gemini reads</h3>
                   <p>Language → strict schema. No advice.</p>
                 </div>
               </div>
               <div className="pipeline-step" style={{ padding: '9px 0' }}>
                 <span className="num">2</span>
                 <div>
-                  <h4>Relay grounds</h4>
+                  <h3>Relay grounds</h3>
                   <p>Each quote re-checked against the note.</p>
                 </div>
               </div>
               <div className="pipeline-step" style={{ padding: '9px 0' }}>
                 <span className="num">3</span>
                 <div>
-                  <h4>Rules decide</h4>
+                  <h3>Rules decide</h3>
                   <p>{stats?.engine?.mode === 'demo' ? 'Deterministic engine, no key needed.' : `Model: ${stats?.engine?.model}`}</p>
                 </div>
               </div>

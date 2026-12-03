@@ -34,3 +34,16 @@ jobs:
           npx wrangler dev --config wrangler.local.jsonc --port 8791 --ip 127.0.0.1 > wrangler.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8791/api/health >/dev/null && break; sleep 1; done
           SMOKE_BASE=http://127.0.0.1:8791 node scripts/smoke.mjs || { cat wrangler.log; exit 1; }
+
+  windows-dev:
+    name: Windows development launcher
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Verify the API and Vite start and stop
+        run: npm run test:dev

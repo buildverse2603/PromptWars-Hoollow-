@@ -98,7 +98,6 @@ export function Login() {
                 className="input"
                 type="email"
                 autoComplete="email"
-                autoFocus
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -226,7 +225,6 @@ export function Signup() {
                 className="input"
                 autoComplete="name"
                 required
-                autoFocus
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Amara Osei"

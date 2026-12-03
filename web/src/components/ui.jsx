@@ -97,20 +97,30 @@ export function Field({ label, hint, error, htmlFor, children, required }) {
   const controlId = htmlFor || `field-${reactId}`;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
-  const describedBy = error ? errorId : hint ? hintId : undefined;
-
-  // Only direct host elements are cloned: composed children (a wrapped input, a
-  // row of checks) keep their own structure instead of receiving props on a Fragment.
-  const control =
-    React.isValidElement(children) && typeof children.type === 'string'
-      ? React.cloneElement(children, {
-          id: children.props.id || controlId,
-          'aria-invalid': error ? true : undefined,
-          'aria-describedby':
-            [children.props['aria-describedby'], describedBy].filter(Boolean).join(' ') || undefined,
-          'aria-required': required ? true : undefined,
-        })
-      : children;
+  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const associateControl = (child) => {
+    if (!React.isValidElement(child)) return child;
+    if (child.type === React.Fragment) {
+      return React.cloneElement(child, {
+        children: React.Children.map(child.props.children, associateControl),
+      });
+    }
+    if (typeof child.type !== 'string') return child;
+    if (['input', 'select', 'textarea'].includes(child.type)) {
+      return React.cloneElement(child, {
+        id: child.props.id || controlId,
+        'aria-invalid': error ? true : child.props['aria-invalid'],
+        'aria-describedby':
+          [child.props['aria-describedby'], describedBy].filter(Boolean).join(' ') || undefined,
+        'aria-required': required ? true : child.props['aria-required'],
+      });
+    }
+    if (!child.props.children) return child;
+    return React.cloneElement(child, {
+      children: React.Children.map(child.props.children, associateControl),
+    });
+  };
+  const control = React.Children.map(children, associateControl);
 
   return (
     <div className={`field ${error ? 'field-error' : ''}`}>
@@ -120,12 +130,11 @@ export function Field({ label, hint, error, htmlFor, children, required }) {
         </label>
       ) : null}
       {control}
+      {hint ? <p className="field-hint" id={hintId}>{hint}</p> : null}
       {error ? (
         <p className="field-error-text" id={errorId} role="alert">
           {error}
         </p>
-      ) : hint ? (
-        <p className="field-hint" id={hintId}>{hint}</p>
       ) : null}
     </div>
   );
@@ -187,7 +196,14 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
 
   if (!open) return null;
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && closeRef.current?.()}>
+    <div className="modal-backdrop">
+      <button
+        type="button"
+        className="modal-dismiss"
+        aria-label="Close dialog"
+        tabIndex={-1}
+        onClick={onClose}
+      />
       <div
         className={`modal ${wide ? 'modal-wide' : ''}`}
         role="dialog"
@@ -212,11 +228,17 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
 
 export function CopyButton({ value, children = 'Copy', className = 'btn btn-ghost btn-sm' }) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const timerRef = useRef(null);
+  useEffect(() => () => clearTimeout(timerRef.current), []);
   return (
     <button
       type="button"
       className={className}
+      aria-live={copyError ? 'assertive' : 'polite'}
+      aria-atomic="true"
       onClick={async () => {
+        clearTimeout(timerRef.current);
         try {
           if (navigator.clipboard?.writeText) {
             await navigator.clipboard.writeText(value);
@@ -228,19 +250,24 @@ export function CopyButton({ value, children = 'Copy', className = 'btn btn-ghos
             area.style.position = 'fixed';
             area.style.opacity = '0';
             document.body.appendChild(area);
-            area.select();
-            document.execCommand('copy');
-            document.body.removeChild(area);
+            try {
+              area.select();
+              if (!document.execCommand('copy')) throw new Error('Clipboard copy was rejected.');
+            } finally {
+              area.remove();
+            }
           }
           setCopied(true);
-          setTimeout(() => setCopied(false), 1800);
+          setCopyError(false);
+          timerRef.current = setTimeout(() => setCopied(false), 1800);
         } catch {
           setCopied(false);
+          setCopyError(true);
         }
       }}
     >
-      <Icon name={copied ? 'check' : 'copy'} size={15} />
-      {copied ? 'Copied' : children}
+      <Icon name={copied ? 'check' : copyError ? 'alert' : 'copy'} size={15} />
+      {copyError ? 'Copy failed' : copied ? 'Copied' : children}
     </button>
   );
 }

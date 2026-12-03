@@ -57,15 +57,15 @@ export default function ShareView() {
               <div className={`banner banner-${data.case.riskLevel} share-banner`}>
                 <span className="banner-icon"><Icon name="shield" size={18} /></span>
                 <div>
-                  <h3>{data.case.riskLevel === 'emergency' ? 'Emergency assessment needed' : data.case.riskLevel === 'urgent' ? 'Same-day review' : 'Follow-up plan'}</h3>
+                  <h2>{data.case.riskLevel === 'emergency' ? 'Emergency assessment needed' : data.case.riskLevel === 'urgent' ? 'Same-day review' : 'Follow-up plan'}</h2>
                   <p>{data.case.decisionReason}</p>
                 </div>
               </div>
 
-              <h3 style={{ marginTop: 22, fontSize: 15 }}>Summary</h3>
+              <h2 style={{ marginTop: 22, fontSize: 15 }}>Summary</h2>
               <p style={{ marginTop: 6, fontSize: 14, lineHeight: 1.65, color: 'var(--ink-soft)' }}>{data.case.summary}</p>
 
-              <h3 style={{ marginTop: 24, fontSize: 15 }}>Handoff packet</h3>
+              <h2 style={{ marginTop: 24, fontSize: 15 }}>Handoff packet</h2>
               <p className="tiny dim" style={{ marginTop: 4, marginBottom: 10 }}>
                 Everything below is generated from the owner’s note. The raw note is not included in this link.
               </p>
@@ -73,7 +73,7 @@ export default function ShareView() {
 
               {data.case.questions?.length ? (
                 <div style={{ marginTop: 20 }}>
-                  <h3 style={{ fontSize: 15 }}>Questions to ask</h3>
+                  <h2 style={{ fontSize: 15 }}>Questions to ask</h2>
                   <ol style={{ display: 'grid', gap: 7, marginTop: 8, paddingLeft: 18, fontSize: 13.5, color: 'var(--ink-soft)', listStyle: 'decimal' }}>
                     {data.case.questions.map((q) => <li key={q}>{q}</li>)}
                   </ol>

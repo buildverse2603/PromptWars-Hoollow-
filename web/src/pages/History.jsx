@@ -82,7 +82,7 @@ export default function History() {
               <Link to={`/app/cases/${item.id}`} key={item.id} className="case-row">
                 <div style={{ minWidth: 0 }}>
                   <div className="row-wrap" style={{ gap: 7, marginBottom: 3 }}>
-                    <h3>{item.title}</h3>
+                    <h2>{item.title}</h2>
                     {item.needsReview ? <span className="chip chip-warn" style={{ height: 20, fontSize: 10.5 }}>needs review</span> : null}
                     {item.escalated ? <span className="chip" style={{ height: 20, fontSize: 10.5 }}>engine override</span> : null}
                   </div>

@@ -7,14 +7,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const isWin = process.platform === 'win32';
 
 const children = [];
+let stopping = false;
+let webStartTimer;
 
 function run(name, color, command, args) {
   const child = spawn(command, args, {
     cwd: root,
-    shell: isWin,
     env: { ...process.env, FORCE_COLOR: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -30,6 +30,10 @@ function run(name, color, command, args) {
   };
   pipe(child.stdout, process.stdout);
   pipe(child.stderr, process.stderr);
+  child.on('error', (error) => {
+    console.error(`${tag} failed to start: ${error.message}`);
+    shutdown();
+  });
   child.on('exit', (code) => {
     if (code && code !== 0) console.error(`${tag} exited with code ${code}`);
     shutdown();
@@ -38,27 +42,36 @@ function run(name, color, command, args) {
   return child;
 }
 
-let stopping = false;
 function shutdown() {
   if (stopping) return;
   stopping = true;
+  clearTimeout(webStartTimer);
+  const exits = children.map((child) =>
+    child.exitCode !== null || child.signalCode !== null
+      ? Promise.resolve()
+      : new Promise((resolve) => child.once('exit', resolve)),
+  );
   for (const child of children) {
-    try {
-      if (isWin) spawn('taskkill', ['/pid', String(child.pid), '/f', '/t']);
-      else child.kill('SIGTERM');
-    } catch {
-      /* already gone */
-    }
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
   }
-  setTimeout(() => process.exit(0), 300);
+  const timeout = setTimeout(() => process.exit(0), 5000);
+  Promise.all(exits).then(() => {
+    clearTimeout(timeout);
+    process.exit(0);
+  });
 }
 
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 run('api', '36', process.execPath, ['server/index.js']);
-setTimeout(() => {
-  run('web', '35', isWin ? 'npx.cmd' : 'npx', ['vite', '--config', 'web/vite.config.js']);
+webStartTimer = setTimeout(() => {
+  if (stopping) return;
+  run('web', '35', process.execPath, [
+    path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'),
+    '--config',
+    'web/vite.config.js',
+  ]);
 }, 700);
 
 console.log('\n  Relay dev — UI http://127.0.0.1:5173  ·  API http://127.0.0.1:8787\n');

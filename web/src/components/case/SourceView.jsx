@@ -20,7 +20,7 @@ export default function SourceView({ raw, evidence, onClear }) {
   return (
     <>
       <div className="panel-head">
-        <h3>Source note</h3>
+        <h2>Source note</h2>
         {evidence ? (
           <button type="button" className="btn-quiet btn btn-sm" onClick={onClear}>
             <Icon name="x" size={13} /> Clear highlight

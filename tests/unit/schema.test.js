@@ -5,6 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DraftSchema } from '../../shared/ai/schema.js';
+import { analyzeSchema } from '../../shared/schemas.js';
+import { MAX_IMAGE_BASE64_CHARS, MAX_IMAGE_FILE_BYTES } from '../../shared/limits.js';
 
 const minimal = {
   title: 'Discharge papers',
@@ -55,4 +57,21 @@ test('strips unknown keys instead of persisting model chatter', () => {
 test('caps the number of items per group', () => {
   const tooMany = Array.from({ length: 30 }, (_, i) => ({ name: `Symptom ${i}`, evidence: 'evidence text' }));
   assert.throws(() => DraftSchema.parse({ ...minimal, symptoms: tooMany }));
+});
+
+test('accepts an image at the shared raw-file size limit', () => {
+  const image = {
+    mimeType: 'image/jpeg',
+    data: Buffer.alloc(MAX_IMAGE_FILE_BYTES).toString('base64'),
+  };
+  assert.equal(image.data.length, MAX_IMAGE_BASE64_CHARS);
+  assert.doesNotThrow(() => analyzeSchema.parse({ text: 'A sufficiently long intake note.', image }));
+});
+
+test('rejects image data beyond the shared base64 size limit', () => {
+  const image = {
+    mimeType: 'image/jpeg',
+    data: Buffer.alloc(MAX_IMAGE_FILE_BYTES + 1).toString('base64'),
+  };
+  assert.throws(() => analyzeSchema.parse({ text: 'A sufficiently long intake note.', image }));
 });

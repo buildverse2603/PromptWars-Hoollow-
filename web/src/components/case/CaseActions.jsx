@@ -150,7 +150,7 @@ export default function CaseActions({ item, extras, busyAction, onAction, onOpen
   return (
     <section className="panel">
       <div className="panel-head">
-        <h3>Actions</h3>
+        <h2>Actions</h2>
         <span className="tiny dim">{waiting} waiting</span>
       </div>
       <div className="panel-body stack-sm">
